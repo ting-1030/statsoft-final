@@ -66,7 +66,7 @@ output/                           R 與 Python 產生的表與圖
 ## 獨立重跑紀錄（非主要作者填寫）
 | 測試者 | 日期 | 環境 | 指令 | 結果 | 問題與修正 |
 |---|---|---|---|---|---|
-| 【】 | 【】 | 【】 | 【】 | 【】 | 【】 |
+| 姜佳佑 | 2026-12-16 | Windows 11 x64, R 4.6.1 (renv) | `Rscript analysis.R` | 成功重現（約 4.84 秒）；721 筆、adj R² = 0.695、CV RMSE = 0.823 | 新 clone 之目錄需先執行 `renv::restore()` 還原套件，之後執行即通過 |
 
 ## 版本
 交件版本標籤：`final-v1.0`；commit SHA：見 GitHub repository 最新 commit
