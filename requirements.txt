@@ -1,0 +1,7 @@
+# Python 環境（verify_python.py 與 skills/merge-check/merge_check.py 使用）
+# 以下為作者測試通過的版本；請在自己的電腦執行 pip freeze 確認後再提交
+pandas==3.0.6
+numpy==2.5.4
+openpyxl==3.1.5
+statsmodels==0.15.0
+scipy==1.18.1
