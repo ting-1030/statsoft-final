@@ -29,7 +29,7 @@
       <span class="hero-badge">115 學年度第 1 學期｜程式設計與統計軟體 期末專題</span>
       <h1>職業足球員市場身價之影響因素分析</h1>
       <p class="hero-sub">
-        整合 Transfermarkt、FBref 與維基百科瀏覽量三份獨立資料，以五大聯賽 721 位進攻球員為樣本，探討場上競技表現、合約與年齡結構及商業知名度對市場身價的相對影響。
+        整合 Transfermarkt、FBref 與維基百科瀏覽量三份獨立資料（**以維基百科瀏覽量作為球員商業價值的量化數據**），以五大聯賽 721 位進攻球員為樣本，探討場上競技表現、合約與年齡結構以及球員商業價值對市場身價的影響。
       </p>
       <p class="hero-meta">
         <strong>組別待確認</strong>｜統計二 姜佳佑 (114304017)、林御庭 (114304041)、陳昶佑 (114304042)
@@ -48,7 +48,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-value">−0.245</div>
-          <div class="kpi-label">移除維基瀏覽量 R² 降幅</div>
+          <div class="kpi-label">移除球員商業價值 R² 降幅</div>
           <div class="kpi-note">調整後 R² 由 0.695 降至 0.450</div>
         </div>
         <div class="kpi-card">
@@ -67,14 +67,14 @@
         <div class="section-header">
           <div class="section-tag">01 / Overview &amp; Findings</div>
           <h2>研究問題與主要發現</h2>
-          <p>五大聯賽進攻球員的市場身價主要由哪些因素驅動？當控制合約、上場時間、年齡與知名度後，進球與助攻還扮演什麼角色？</p>
+          <p>五大聯賽進攻球員的市場身價主要由哪些因素驅動？本研究以維基百科瀏覽量作為「球員商業價值」的量化指標，探討控制合約、上場時間、年齡與商業價值後，進球與助攻還扮演什麼角色？</p>
         </div>
 
         <div class="card-grid">
           <div class="card">
             <span class="highlight-pill">核心發現 1</span>
-            <h3>知名度是最強的解釋因子</h3>
-            <p>維基百科瀏覽量與身價的 Spearman 相關達 <strong>0.727</strong>（Pearson 0.742）。在消融實驗中移除 <code>log_wiki</code> 後，調整後 R² 由 <strong>0.695</strong> 驟降至 <strong>0.450</strong>，且二次項呈邊際報酬遞減。</p>
+            <h3>球員商業價值是最強的解釋因子</h3>
+            <p>以維基百科瀏覽量量化的「球員商業價值」與身價的 Spearman 相關達 <strong>0.727</strong>（Pearson 0.742）。在消融實驗中移除商業價值指標（<code>log_wiki</code>）後，調整後 R² 由 <strong>0.695</strong> 驟降至 <strong>0.450</strong>，且二次項呈邊際報酬遞減。</p>
           </div>
           <div class="card">
             <span class="highlight-pill">核心發現 2</span>
@@ -89,7 +89,7 @@
           <div class="card">
             <span class="highlight-pill">核心發現 4</span>
             <h3>控制其他變數後進球不再顯著</h3>
-            <p>單看進球基準模型僅有調整後 R² = 0.106；加入知名度和上場時間後，進球不再具額外解釋力（p = 0.840），助攻僅呈邊緣顯著（p = 0.054），聯賽間亦無顯著差異。</p>
+            <p>單看進球基準模型僅有調整後 R² = 0.106；加入球員商業價值和上場時間後，進球不再具額外解釋力（p = 0.840），助攻僅呈邊緣顯著（p = 0.054），聯賽間亦無顯著差異。</p>
           </div>
         </div>
       </div>
@@ -129,7 +129,7 @@
                   </tr>
                   <tr>
                     <td><strong>維基百科</strong></td>
-                    <td>25/26 維基瀏覽量（萬次）</td>
+                    <td>球員商業價值（以 25/26 維基瀏覽量萬次量化）</td>
                     <td><code>log_wiki = log(1 + wiki_views_10k)</code> 處理右偏與零值</td>
                   </tr>
                 </tbody>
@@ -261,9 +261,9 @@
 
         <div class="chart-grid">
           <article class="chart-card">
-            <img src="output/fig_wiki_vs_value.png" alt="維基瀏覽量與市場身價散佈圖" loading="lazy" />
+            <img src="output/fig_wiki_vs_value.png" alt="球員商業價值（維基瀏覽量）與市場身價散佈圖" loading="lazy" />
             <div class="chart-body">
-              <h3>維基百科瀏覽量 vs 市場身價</h3>
+              <h3>球員商業價值（維基瀏覽量）vs 市場身價</h3>
               <p>取對數後呈明顯正相關，且在高瀏覽量端出現邊際遞減趨勢，支持在最終模型 <code>m3</code> 加入 <code>log_wiki²</code>。</p>
             </div>
           </article>
@@ -375,7 +375,7 @@
                     <td class="num">—</td>
                   </tr>
                   <tr>
-                    <td>移除維基瀏覽量</td>
+                    <td>移除球員商業價值（維基瀏覽量）</td>
                     <td class="num">0.450</td>
                     <td class="num">1.100</td>
                     <td class="num" style="color: var(--rose); font-weight: 700;">−0.245</td>
@@ -419,8 +419,8 @@
               <tr><td><code>goals</code>（進球數）</td><td class="num">-0.0015</td><td class="num">0.0073</td><td class="num">-0.20</td><td class="num">0.8397</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
               <tr><td><code>assists</code>（助攻數）</td><td class="num">0.0217</td><td class="num">0.0113</td><td class="num">1.93</td><td class="num">0.0539</td><td><span class="badge-sig sig-marg">邊緣 (p≈0.05)</span></td></tr>
               <tr><td><code>minutes_k</code>（千分鐘上場）</td><td class="num">0.2938</td><td class="num">0.0512</td><td class="num">5.74</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
-              <tr><td><code>log_wiki</code>（對數維基瀏覽）</td><td class="num">1.0351</td><td class="num">0.0883</td><td class="num">11.72</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
-              <tr><td><code>I(log_wiki^2)</code>（瀏覽量平方）</td><td class="num">-0.0852</td><td class="num">0.0148</td><td class="num">-5.78</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
+              <tr><td><code>log_wiki</code>（對數球員商業價值）</td><td class="num">1.0351</td><td class="num">0.0883</td><td class="num">11.72</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
+              <tr><td><code>I(log_wiki^2)</code>（商業價值平方）</td><td class="num">-0.0852</td><td class="num">0.0148</td><td class="num">-5.78</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
               <tr><td><code>league: Laliga</code> (vs Bundesliga)</td><td class="num">-0.1538</td><td class="num">0.1017</td><td class="num">-1.51</td><td class="num">0.1312</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
               <tr><td><code>league: Ligue 1</code></td><td class="num">-0.0673</td><td class="num">0.1131</td><td class="num">-0.60</td><td class="num">0.5519</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
               <tr><td><code>league: Premier League</code></td><td class="num">0.0714</td><td class="num">0.1211</td><td class="num">0.59</td><td class="num">0.5558</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
@@ -495,7 +495,7 @@
           <div class="card">
             <h3>已知限制與解讀邊界</h3>
             <ul style="padding-left: 18px; color: var(--text-muted); font-size: 14px; display: grid; gap: 8px;">
-              <li><strong>非因果關係</strong>：模型為橫斷面關聯分析，維基瀏覽量可能同時反映「身價高而受關注」的雙向關係。</li>
+              <li><strong>非因果關係</strong>：模型為橫斷面關聯分析，以維基百科瀏覽量作為球員商業價值的量化指標時，可能同時反映「身價高而受關注」的雙向關係。</li>
               <li><strong>遺漏變數</strong>：未納入細分位置、傷病史、未來潛力與俱樂部財務層級，因此如 Estêvão 等高潛力新星實際身價遠高於模型預測。</li>
               <li><strong>補值與賽事範圍</strong>：2 位球員合約年限漏填補 0（占 0.3%）；進球與助攻為所有賽事累計，含 5 位上場 0 分鐘之球員。</li>
             </ul>
@@ -583,7 +583,7 @@
         { key: "goals", label: "進球", num: true },
         { key: "assists", label: "助攻", num: true },
         { key: "minutes", label: "上場(分)", num: true },
-        { key: "wiki_views_10k", label: "維基瀏覽(萬)", num: true },
+        { key: "wiki_views_10k", label: "商業價值(維基萬次)", num: true },
         { key: "value_m", label: "身價(M€)", num: true }
       ];
 
