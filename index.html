@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>職業足球員市場身價之影響因素分析｜第四組 T04</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="nav-brand" href="#top">⚽ 五大聯賽前鋒身價分析｜T04</a>
+      <ul class="nav-links">
+        <li><a href="#overview">研究發現</a></li>
+        <li><a href="#methodology">資料與方法</a></li>
+        <li><a href="#charts">視覺化圖表</a></li>
+        <li><a href="#models">模型與消融</a></li>
+        <li><a href="#explorer">球員資料探索</a></li>
+        <li><a href="#reproducibility">限制與重現</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header id="top" class="hero">
+    <div class="container">
+      <span class="hero-badge">115 學年度第 1 學期｜程式設計與統計軟體 期末專題</span>
+      <h1>職業足球員市場身價之影響因素分析</h1>
+      <p class="hero-sub">
+        整合 Transfermarkt、FBref 與維基百科瀏覽量三份獨立資料，以五大聯賽 721 位進攻球員為樣本，探討場上競技表現、合約與年齡結構及商業知名度對市場身價的相對影響。
+      </p>
+      <p class="hero-meta">
+        <strong>第四組 T04</strong>｜統計二 姜佳佑 (114304017)、林御庭 (114304041)
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value">721</div>
+          <div class="kpi-label">五大聯賽進攻球員</div>
+          <div class="kpi-note">三表合併零重複、零遺漏</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">0.695</div>
+          <div class="kpi-label">最終模型調整後 R²</div>
+          <div class="kpi-note">10 折 CV RMSE = 0.823（基準 1.393）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">−0.245</div>
+          <div class="kpi-label">移除維基瀏覽量 R² 降幅</div>
+          <div class="kpi-note">調整後 R² 由 0.695 降至 0.450</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">≈ 23.0 歲</div>
+          <div class="kpi-label">身價倒 U 型高峰年齡</div>
+          <div class="kpi-note">≥30 歲中位數降至 2.8 百萬歐元</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Overview -->
+    <section id="overview">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">01 / Overview &amp; Findings</div>
+          <h2>研究問題與主要發現</h2>
+          <p>五大聯賽進攻球員的市場身價主要由哪些因素驅動？當控制合約、上場時間、年齡與知名度後，進球與助攻還扮演什麼角色？</p>
+        </div>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="highlight-pill">核心發現 1</span>
+            <h3>知名度是最強的解釋因子</h3>
+            <p>維基百科瀏覽量與身價的 Spearman 相關達 <strong>0.727</strong>（Pearson 0.742）。在消融實驗中移除 <code>log_wiki</code> 後，調整後 R² 由 <strong>0.695</strong> 驟降至 <strong>0.450</strong>，且二次項呈邊際報酬遞減。</p>
+          </div>
+          <div class="card">
+            <span class="highlight-pill">核心發現 2</span>
+            <h3>年齡呈現顯著倒 U 型曲線</h3>
+            <p>置中年齡一次與二次項皆極顯著（p &lt; 0.001），推估身價高峰約 <strong>23.0 歲</strong>。分組中位數顯示 ≤24 歲為 8.0M、25–29 歲為 10.0M，而 ≥30 歲明顯滑落至 <strong>2.8M</strong>。</p>
+          </div>
+          <div class="card">
+            <span class="highlight-pill">核心發現 3</span>
+            <h3>合約與上場時間具穩定正向效果</h3>
+            <p>剩餘合約每增加 1 年，身價約提升 11.4%（係數 0.114，p &lt; 0.001）；上場時間每增加 1,000 分鐘，係數為 0.294（p &lt; 0.001），反映球隊核心地位與長期資產價值。</p>
+          </div>
+          <div class="card">
+            <span class="highlight-pill">核心發現 4</span>
+            <h3>控制其他變數後進球不再顯著</h3>
+            <p>單看進球基準模型僅有調整後 R² = 0.106；加入知名度和上場時間後，進球不再具額外解釋力（p = 0.840），助攻僅呈邊緣顯著（p = 0.054），聯賽間亦無顯著差異。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Methodology & Data -->
+    <section id="methodology">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">02 / Data &amp; Methodology</div>
+          <h2>資料來源、工程處理與敘述統計</h2>
+          <p>三份來源彼此獨立，以「球員」名稱精準合併，並透過客製化檢查技能 <code>merge-check</code> 確保合併前無重複鍵或拼字不一致。</p>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <h3>三份獨立資料與變數轉換</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>資料來源</th>
+                    <th>涵蓋欄位</th>
+                    <th>處理與變數工程</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Transfermarkt</strong></td>
+                    <td>年齡、合約年限、聯賽、身價</td>
+                    <td><code>log_value = log(value_m)</code>；<code>age_c</code> 置中；2 筆漏填合約補 0</td>
+                  </tr>
+                  <tr>
+                    <td><strong>FBref</strong></td>
+                    <td>進球、助攻（所有賽事）、上場時間</td>
+                    <td><code>minutes_k = minutes / 1000</code>；移除全空欄「欄1」</td>
+                  </tr>
+                  <tr>
+                    <td><strong>維基百科</strong></td>
+                    <td>25/26 維基瀏覽量（萬次）</td>
+                    <td><code>log_wiki = log(1 + wiki_views_10k)</code> 處理右偏與零值</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 style="margin-top: 24px;">年齡分組身價比較（百萬歐元）</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>年齡分組</th>
+                    <th class="num">人數 (n)</th>
+                    <th class="num">身價中位數</th>
+                    <th class="num">身價平均數</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>≤24 歲</td>
+                    <td class="num">352</td>
+                    <td class="num">8.00</td>
+                    <td class="num">16.78</td>
+                  </tr>
+                  <tr>
+                    <td>25–29 歲</td>
+                    <td class="num">276</td>
+                    <td class="num">10.00</td>
+                    <td class="num">20.28</td>
+                  </tr>
+                  <tr>
+                    <td>≥30 歲</td>
+                    <td class="num">93</td>
+                    <td class="num">2.80</td>
+                    <td class="num">5.62</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3>敘述統計總表（n = 721）</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>變數</th>
+                    <th class="num">平均數</th>
+                    <th class="num">標準差</th>
+                    <th class="num">中位數</th>
+                    <th class="num">最小</th>
+                    <th class="num">最大</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>value_m</code> (百萬歐元)</td>
+                    <td class="num">16.68</td>
+                    <td class="num">24.83</td>
+                    <td class="num">7.50</td>
+                    <td class="num">0.03</td>
+                    <td class="num">220.00</td>
+                  </tr>
+                  <tr>
+                    <td><code>age</code> (歲)</td>
+                    <td class="num">24.83</td>
+                    <td class="num">4.22</td>
+                    <td class="num">25.00</td>
+                    <td class="num">16.00</td>
+                    <td class="num">40.00</td>
+                  </tr>
+                  <tr>
+                    <td><code>contract_years</code> (年)</td>
+                    <td class="num">2.78</td>
+                    <td class="num">1.62</td>
+                    <td class="num">3.00</td>
+                    <td class="num">0.00</td>
+                    <td class="num">9.00</td>
+                  </tr>
+                  <tr>
+                    <td><code>goals</code> (所有賽事)</td>
+                    <td class="num">7.21</td>
+                    <td class="num">6.33</td>
+                    <td class="num">6.00</td>
+                    <td class="num">0.00</td>
+                    <td class="num">61.00</td>
+                  </tr>
+                  <tr>
+                    <td><code>assists</code> (所有賽事)</td>
+                    <td class="num">3.61</td>
+                    <td class="num">3.62</td>
+                    <td class="num">3.00</td>
+                    <td class="num">0.00</td>
+                    <td class="num">31.00</td>
+                  </tr>
+                  <tr>
+                    <td><code>minutes</code> (分鐘)</td>
+                    <td class="num">1799.07</td>
+                    <td class="num">945.58</td>
+                    <td class="num">1734.00</td>
+                    <td class="num">0.00</td>
+                    <td class="num">4564.00</td>
+                  </tr>
+                  <tr>
+                    <td><code>wiki_views_10k</code> (萬次)</td>
+                    <td class="num">29.07</td>
+                    <td class="num">94.11</td>
+                    <td class="num">5.41</td>
+                    <td class="num">0.00</td>
+                    <td class="num">1392.96</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Charts -->
+    <section id="charts">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">03 / Visual Analysis</div>
+          <h2>視覺化圖表（點擊圖片可放大檢視）</h2>
+          <p>由 <code>analysis.R</code> 產出之探索性分析、交叉驗證表現與殘差診斷圖。</p>
+        </div>
+
+        <div class="chart-grid">
+          <article class="chart-card">
+            <img src="output/fig_wiki_vs_value.png" alt="維基瀏覽量與市場身價散佈圖" loading="lazy" />
+            <div class="chart-body">
+              <h3>維基百科瀏覽量 vs 市場身價</h3>
+              <p>取對數後呈明顯正相關，且在高瀏覽量端出現邊際遞減趨勢，支持在最終模型 <code>m3</code> 加入 <code>log_wiki²</code>。</p>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <img src="output/fig_goals_vs_value.png" alt="進球數與市場身價散佈圖" loading="lazy" />
+            <div class="chart-body">
+              <h3>進球數 vs 市場身價</h3>
+              <p>進球數與身價呈中度正相關（Spearman 0.331），但離散度極大，單靠進球只能解釋約 10.6% 的對數身價變異。</p>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <img src="output/fig_age_group_boxplot.png" alt="不同年齡組市場身價箱型圖" loading="lazy" />
+            <div class="chart-body">
+              <h3>年齡分組身價分布</h3>
+              <p>25–29 歲中位數最高（10.0M），≤24 歲次之（8.0M）且存在高潛力高身價離群值，≥30 歲則顯著下滑（2.8M）。</p>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <img src="output/fig_actual_vs_cvpred.png" alt="實際身價與 10 折交叉驗證預測值" loading="lazy" />
+            <div class="chart-body">
+              <h3>實際值 vs 10 折 CV 預測值</h3>
+              <p>預測值沿 45 度線分布，並標示出殘差較大的候選球員（如 Estêvão 等年輕高潛力球員模型難以完全捕捉）。</p>
+            </div>
+          </article>
+
+          <article class="chart-card wide">
+            <img src="output/fig_diagnostics.png" alt="最終模型 m3 迴歸診斷圖" loading="lazy" />
+            <div class="chart-body">
+              <h3>最終模型 (m3) 迴歸診斷圖</h3>
+              <p>檢視殘差與配適值、Q-Q 圖及 Cook's distance（最大值 0.045，無強影響點），並於係數檢定採用 HC3 異質變異穩健標準誤。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Models & Ablation -->
+    <section id="models">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">04 / Regression &amp; Ablation</div>
+          <h2>模型比較、消融實驗與最終係數</h2>
+          <p>所有線性迴歸均以 <code>log(value_m)</code> 為依變數，並經 R 與 Python (<code>statsmodels</code>) 雙重驗證係數差異 &lt; 10⁻⁴。</p>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <h3>模型演進比較</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>模型</th>
+                    <th class="num">調整後 R²</th>
+                    <th class="num">AIC</th>
+                    <th class="num">10 折 CV RMSE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>基準：僅進球</td>
+                    <td class="num">0.106</td>
+                    <td class="num">2527.1</td>
+                    <td class="num">1.393</td>
+                  </tr>
+                  <tr>
+                    <td>場上表現（進球+助攻+時間）</td>
+                    <td class="num">0.200</td>
+                    <td class="num">2448.5</td>
+                    <td class="num">1.319</td>
+                  </tr>
+                  <tr>
+                    <td>m2 完整線性模型</td>
+                    <td class="num">0.677</td>
+                    <td class="num">1803.7</td>
+                    <td class="num">0.846</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td>m3 加瀏覽量平方（最終模型）</td>
+                    <td class="num">0.695</td>
+                    <td class="num">1762.2</td>
+                    <td class="num">0.823</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3>消融實驗（Ablation Study）</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>實驗設定</th>
+                    <th class="num">調整後 R²</th>
+                    <th class="num">CV RMSE</th>
+                    <th class="num">R² 變化</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-highlight">
+                    <td>最終模型（m3）</td>
+                    <td class="num">0.695</td>
+                    <td class="num">0.823</td>
+                    <td class="num">—</td>
+                  </tr>
+                  <tr>
+                    <td>移除維基瀏覽量</td>
+                    <td class="num">0.450</td>
+                    <td class="num">1.100</td>
+                    <td class="num" style="color: var(--rose); font-weight: 700;">−0.245</td>
+                  </tr>
+                  <tr>
+                    <td>移除年齡（一次與平方項）</td>
+                    <td class="num">0.622</td>
+                    <td class="num">0.915</td>
+                    <td class="num">−0.073</td>
+                  </tr>
+                  <tr>
+                    <td>移除聯賽虛擬變數</td>
+                    <td class="num">0.694</td>
+                    <td class="num">0.819</td>
+                    <td class="num">−0.001</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 32px;">最終模型 (m3) 估計係數表（HC3 穩健標準誤）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>變數項</th>
+                <th class="num">估計係數</th>
+                <th class="num">HC3 穩健標準誤</th>
+                <th class="num">t 值</th>
+                <th class="num">p 值</th>
+                <th>顯著性</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>(Intercept)</code></td><td class="num">-0.2902</td><td class="num">0.1379</td><td class="num">-2.11</td><td class="num">0.0356</td><td><span class="badge-sig sig-high">p &lt; 0.05</span></td></tr>
+              <tr><td><code>age_c</code>（置中年齡）</td><td class="num">-0.0465</td><td class="num">0.0100</td><td class="num">-4.64</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
+              <tr><td><code>I(age_c^2)</code>（年齡平方）</td><td class="num">-0.0128</td><td class="num">0.0013</td><td class="num">-9.68</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
+              <tr><td><code>contract_years</code>（合約年限）</td><td class="num">0.1144</td><td class="num">0.0248</td><td class="num">4.61</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
+              <tr><td><code>goals</code>（進球數）</td><td class="num">-0.0015</td><td class="num">0.0073</td><td class="num">-0.20</td><td class="num">0.8397</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
+              <tr><td><code>assists</code>（助攻數）</td><td class="num">0.0217</td><td class="num">0.0113</td><td class="num">1.93</td><td class="num">0.0539</td><td><span class="badge-sig sig-marg">邊緣 (p≈0.05)</span></td></tr>
+              <tr><td><code>minutes_k</code>（千分鐘上場）</td><td class="num">0.2938</td><td class="num">0.0512</td><td class="num">5.74</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
+              <tr><td><code>log_wiki</code>（對數維基瀏覽）</td><td class="num">1.0351</td><td class="num">0.0883</td><td class="num">11.72</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
+              <tr><td><code>I(log_wiki^2)</code>（瀏覽量平方）</td><td class="num">-0.0852</td><td class="num">0.0148</td><td class="num">-5.78</td><td class="num">&lt; 0.0001</td><td><span class="badge-sig sig-high">p &lt; 0.001</span></td></tr>
+              <tr><td><code>league: Laliga</code> (vs Bundesliga)</td><td class="num">-0.1538</td><td class="num">0.1017</td><td class="num">-1.51</td><td class="num">0.1312</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
+              <tr><td><code>league: Ligue 1</code></td><td class="num">-0.0673</td><td class="num">0.1131</td><td class="num">-0.60</td><td class="num">0.5519</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
+              <tr><td><code>league: Premier League</code></td><td class="num">0.0714</td><td class="num">0.1211</td><td class="num">0.59</td><td class="num">0.5558</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
+              <tr><td><code>league: Serie A</code></td><td class="num">-0.0182</td><td class="num">0.1113</td><td class="num">-0.16</td><td class="num">0.8701</td><td><span class="badge-sig sig-ns">不顯著</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Explorer -->
+    <section id="explorer">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">05 / Interactive Player Explorer</div>
+          <h2>互動式球員資料探索</h2>
+          <p>可切換檢視全部 721 位球員，或模型標記的 44 位殘差較大球員（低於模型預測 35 位、高於模型預測 9 位）。註：候選名單僅代表「模型未解釋的差異值得進一步檢視」，不代表被低估的因果結論。</p>
+        </div>
+
+        <div class="explorer-controls">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="all">全部球員 (721)</button>
+            <button class="tab-btn" data-tab="below">低於模型預測 (35)</button>
+            <button class="tab-btn" data-tab="above">高於模型預測 (9)</button>
+          </div>
+
+          <div class="filters">
+            <input type="search" id="searchInput" placeholder="搜尋球員姓名（如 Kane, Yamal）..." />
+            <select id="leagueFilter">
+              <option value="">全部聯賽</option>
+              <option value="Premier League">Premier League</option>
+              <option value="Laliga">Laliga</option>
+              <option value="Bundesliga">Bundesliga</option>
+              <option value="Serie A">Serie A</option>
+              <option value="Ligue 1">Ligue 1</option>
+            </select>
+            <select id="ageFilter">
+              <option value="">全部年齡組</option>
+              <option value="≤24">≤24 歲</option>
+              <option value="25-29">25–29 歲</option>
+              <option value="≥30">≥30 歲</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="explorerTable">
+            <thead id="explorerHead"></thead>
+            <tbody id="explorerBody"></tbody>
+          </table>
+          <div class="pagination">
+            <span id="pageInfo">載入中...</span>
+            <div class="page-btns">
+              <button class="page-btn" id="prevPage">上一頁</button>
+              <button class="page-btn" id="nextPage">下一頁</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Limitations & Reproducibility -->
+    <section id="reproducibility">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">06 / Limitations &amp; Reproducibility</div>
+          <h2>研究限制與可重現性驗證</h2>
+          <p>完整程式碼、測試資料與檢查技能皆已整理至專案儲存庫，支援 R 與 Python 跨語言自動核對。</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>已知限制與解讀邊界</h3>
+            <ul style="padding-left: 18px; color: var(--text-muted); font-size: 14px; display: grid; gap: 8px;">
+              <li><strong>非因果關係</strong>：模型為橫斷面關聯分析，維基瀏覽量可能同時反映「身價高而受關注」的雙向關係。</li>
+              <li><strong>遺漏變數</strong>：未納入細分位置、傷病史、未來潛力與俱樂部財務層級，因此如 Estêvão 等高潛力新星實際身價遠高於模型預測。</li>
+              <li><strong>補值與賽事範圍</strong>：2 位球員合約年限漏填補 0（占 0.3%）；進球與助攻為所有賽事累計，含 5 位上場 0 分鐘之球員。</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>重現與自動化驗證</h3>
+            <ul style="padding-left: 18px; color: var(--text-muted); font-size: 14px; display: grid; gap: 8px;">
+              <li><strong>合併前檢查</strong>：<code>python skills/merge-check/merge_check.py data/球員身價分析報告_五大聯賽前鋒完整版.xlsx</code> → 通過（721 列、0 錯誤）。</li>
+              <li><strong>主分析腳本</strong>：於 RStudio 執行 <code>source("analysis.R")</code>，產出所有表格與圖表至 <code>output/</code>。</li>
+              <li><strong>跨語言核對</strong>：執行 <code>python verify_python.py</code>，7 項測試全數通過（係數最大絕對差 &lt; 10⁻⁴）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: #fff;">職業足球員市場身價之影響因素分析</strong><br />
+        第四組 T04｜統計二 姜佳佑 (114304017)、林御庭 (114304041)｜MIT License
+      </div>
+      <div>
+        專案文件：
+        <a href="README.md">README</a> ·
+        <a href="docs/data_dictionary.md">資料字典</a> ·
+        <a href="docs/skill_test_log.md">技能測試紀錄</a> ·
+        <a href="docs/ai_disclosure.md">AI 使用揭露</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="放大檢視圖表" />
+  </div>
+
+  <script src="assets/site_data.js"></script>
+  <script>
+    (function () {
+      const data = window.SITE_DATA || { players: [], flagged: [] };
+      const allPlayers = data.players.map(p => ({
+        ...p,
+        age: Number(p.age),
+        contract_years: Number(p.contract_years),
+        goals: Number(p.goals),
+        assists: Number(p.assists),
+        minutes: Number(p.minutes),
+        value_m: Number(p.value_m),
+        wiki_views_10k: Number(p.wiki_views_10k)
+      }));
+
+      const flagged = data.flagged.map(p => ({
+        ...p,
+        age: Number(p.age),
+        minutes: Number(p.minutes),
+        value_m: Number(p.value_m),
+        pred_value: Number(p.pred_value),
+        gap_m: Number(p.gap_m),
+        age_group: Number(p.age) <= 24 ? "≤24" : (Number(p.age) <= 29 ? "25-29" : "≥30")
+      }));
+
+      let activeTab = "all";
+      let sortKey = "value_m";
+      let sortAsc = false;
+      let page = 1;
+      const pageSize = 20;
+
+      const headEl = document.getElementById("explorerHead");
+      const bodyEl = document.getElementById("explorerBody");
+      const pageInfoEl = document.getElementById("pageInfo");
+      const prevBtn = document.getElementById("prevPage");
+      const nextBtn = document.getElementById("nextPage");
+      const searchEl = document.getElementById("searchInput");
+      const leagueEl = document.getElementById("leagueFilter");
+      const ageEl = document.getElementById("ageFilter");
+
+      const columnsAll = [
+        { key: "player", label: "球員", num: false },
+        { key: "league", label: "聯賽", num: false },
+        { key: "age", label: "年齡", num: true },
+        { key: "contract_years", label: "合約(年)", num: true },
+        { key: "goals", label: "進球", num: true },
+        { key: "assists", label: "助攻", num: true },
+        { key: "minutes", label: "上場(分)", num: true },
+        { key: "wiki_views_10k", label: "維基瀏覽(萬)", num: true },
+        { key: "value_m", label: "身價(M€)", num: true }
+      ];
+
+      const columnsFlagged = [
+        { key: "player", label: "球員", num: false },
+        { key: "league", label: "聯賽", num: false },
+        { key: "age", label: "年齡", num: true },
+        { key: "minutes", label: "上場(分)", num: true },
+        { key: "value_m", label: "實際身價(M€)", num: true },
+        { key: "pred_value", label: "模型預測(M€)", num: true },
+        { key: "gap_m", label: "差異(預測−實際)", num: true }
+      ];
+
+      function getFiltered() {
+        const q = searchEl.value.trim().toLowerCase();
+        const lg = leagueEl.value;
+        const ag = ageEl.value;
+
+        let source = allPlayers;
+        if (activeTab === "below") {
+          source = flagged.filter(r => r.gap_m > 0);
+        } else if (activeTab === "above") {
+          source = flagged.filter(r => r.gap_m < 0);
+        }
+
+        const filtered = source.filter(r => {
+          if (q && !r.player.toLowerCase().includes(q)) return false;
+          if (lg && r.league !== lg) return false;
+          if (ag && r.age_group !== ag) return false;
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          const va = a[sortKey];
+          const vb = b[sortKey];
+          if (typeof va === "number" && typeof vb === "number") {
+            return sortAsc ? va - vb : vb - va;
+          }
+          return sortAsc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+        });
+
+        return filtered;
+      }
+
+      function render() {
+        const cols = activeTab === "all" ? columnsAll : columnsFlagged;
+        headEl.innerHTML = "<tr>" + cols.map(c => {
+          const arrow = sortKey === c.key ? (sortAsc ? " ▲" : " ▼") : "";
+          return `<th class="sortable ${c.num ? 'num' : ''}" data-key="${c.key}">${c.label}${arrow}</th>`;
+        }).join("") + "</tr>";
+
+        headEl.querySelectorAll("th").forEach(th => {
+          th.addEventListener("click", () => {
+            const k = th.dataset.key;
+            if (sortKey === k) sortAsc = !sortAsc;
+            else { sortKey = k; sortAsc = false; }
+            page = 1;
+            render();
+          });
+        });
+
+        const rows = getFiltered();
+        const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+        if (page > totalPages) page = totalPages;
+        const slice = rows.slice((page - 1) * pageSize, page * pageSize);
+
+        if (slice.length === 0) {
+          bodyEl.innerHTML = `<tr><td colspan="${cols.length}" style="text-align:center; padding:24px; color:#64748b;">沒有符合篩選條件的球員</td></tr>`;
+        } else {
+          bodyEl.innerHTML = slice.map(r => {
+            if (activeTab === "all") {
+              return `<tr>
+                <td><strong>${r.player}</strong></td>
+                <td>${r.league}</td>
+                <td class="num">${r.age}</td>
+                <td class="num">${r.contract_years}</td>
+                <td class="num">${r.goals}</td>
+                <td class="num">${r.assists}</td>
+                <td class="num">${r.minutes.toLocaleString()}</td>
+                <td class="num">${r.wiki_views_10k.toFixed(2)}</td>
+                <td class="num"><strong>${r.value_m.toFixed(2)}</strong></td>
+              </tr>`;
+            } else {
+              const cls = r.gap_m >= 0 ? "flag-below" : "flag-above";
+              const sign = r.gap_m > 0 ? "+" : "";
+              return `<tr>
+                <td><strong>${r.player}</strong></td>
+                <td>${r.league}</td>
+                <td class="num">${r.age}</td>
+                <td class="num">${r.minutes.toLocaleString()}</td>
+                <td class="num">${r.value_m.toFixed(2)}</td>
+                <td class="num">${r.pred_value.toFixed(2)}</td>
+                <td class="num ${cls}">${sign}${r.gap_m.toFixed(2)}</td>
+              </tr>`;
+            }
+          }).join("");
+        }
+
+        pageInfoEl.textContent = `顯示 ${rows.length} 筆中的第 ${rows.length ? (page - 1) * pageSize + 1 : 0}–${Math.min(page * pageSize, rows.length)} 筆（第 ${page} / ${totalPages} 頁）`;
+        prevBtn.disabled = page <= 1;
+        nextBtn.disabled = page >= totalPages;
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeTab = btn.dataset.tab;
+          sortKey = activeTab === "all" ? "value_m" : "gap_m";
+          sortAsc = activeTab === "above";
+          page = 1;
+          render();
+        });
+      });
+
+      [searchEl, leagueEl, ageEl].forEach(el => {
+        el.addEventListener("input", () => { page = 1; render(); });
+        el.addEventListener("change", () => { page = 1; render(); });
+      });
+
+      prevBtn.addEventListener("click", () => { if (page > 1) { page--; render(); } });
+      nextBtn.addEventListener("click", () => { page++; render(); });
+
+      // Lightbox
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lightboxImg");
+      document.querySelectorAll(".chart-card img").forEach(img => {
+        img.addEventListener("click", () => {
+          lbImg.src = img.src;
+          lb.classList.add("open");
+        });
+      });
+      lb.addEventListener("click", () => lb.classList.remove("open"));
+
+      render();
+    })();
+  </script>
+</body>
+</html>
