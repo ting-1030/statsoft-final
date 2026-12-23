@@ -1,0 +1,22 @@
+檔名,用途,版本,公開或受限,相對路徑或穩定連結
+index.htm,專題成果網站首頁,v1.0,公開,index.htm
+styles.css,網站樣式表,v1.0,公開,assets/styles.css
+site_data.js,網站互動探索資料,v1.0,公開,assets/site_data.js
+G32_Report.docx,書面報告 Word 檔,v1.0,公開,report/G32_Report.docx
+G32_Report.pdf,書面報告 PDF 檔,v1.0,公開,report/G32_Report.pdf
+G32_Slides.pptx,專題簡報 PPTX 檔,v1.0,公開,slides/G32_Slides.pptx
+G32_Slides.pdf,專題簡報 PDF 檔,v1.0,公開,slides/G32_Slides.pdf
+analysis.R,R 主要分析與建模程式,v1.0,公開,analysis.R
+verify_python.py,Python 獨立驗證程式,v1.0,公開,verify_python.py
+README.md,專案說明與重現步驟,v1.0,公開,README.md
+repro/README.md,重現說明備份,v1.0,公開,repro/README.md
+renv.lock,R 套件環境鎖定檔,v1.0,公開,renv.lock
+requirements.txt,Python 套件需求檔,v1.0,公開,requirements.txt
+data_dictionary.md,資料字典與來源授權,v1.0,公開,docs/data_dictionary.md
+ai_disclosure.md,AI 使用揭露與除錯紀錄,v1.0,公開,docs/ai_disclosure.md
+meeting_notes.md,小組會議與分工紀錄,v1.0,公開,docs/meeting_notes.md
+skill_test_log.md,AI Skill 測試紀錄,v1.0,公開,docs/skill_test_log.md
+SKILL.md,資料合併檢查 AI Skill,v1.0,公開,skills/merge-check/SKILL.md
+merge_check.py,資料合併檢查腳本,v1.0,公開,skills/merge-check/merge_check.py
+G32_Transcript.docx,專題影片演講逐字稿,v1.0,公開,media/G32_Transcript.docx
+LICENSE,程式碼授權條款 (MIT),v1.0,公開,LICENSE
